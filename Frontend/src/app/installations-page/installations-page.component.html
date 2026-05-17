@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Installations - Agent REDAL</title>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <section id="sidebar" [class.hide]="sidebarHidden">
+    <img src="assets/logo-redal.png" alt="Redal Logo" class="logo" />
+    <ul class="side-menu">
+      <li class="divider" data-text="main">Main</li>
+      <li><a routerLink="/agent-page" class="active"><i class='bx bxs-dashboard icon'></i> Tableau de bord</a></li>
+      <li><a routerLink="/alerts-agent"><i class='bx bxs-inbox icon'></i> Alertes</a></li>
+      <li><a routerLink="/installation-page"><i class='bx bx-table icon'></i> Installations</a></li>
+      
+    </ul>
+     <div class="ads">
+      <div class="wrapper">
+        <p>Bienvenue dans votre espace <span>Redal</span></p>
+      </div>
+    </div>
+  </section>
+  <!-- SIDEBAR -->
+
+  <!-- CONTENT -->
+  <section id="content" [class.hide]="sidebarHidden">
+    <!-- NAVBAR -->
+    <nav>
+      <i class='bx bx-menu toggle-sidebar' (click)="toggleSidebar()"></i>
+      <span class="divider"></span>
+      <div class="profile">
+  <a href="#" class="nav-link logout" (click)="logout()">
+    <span>Déconnexion</span>
+    <i class='bx bx-power-off icon'></i>
+  </a>
+</div>
+      
+    </nav>
+    <!-- NAVBAR -->
+
+    <!-- MAIN -->
+    <main class="installations-container">
+      <h1 class="page-title"><i class="bx bx-table"></i> Mes Installations</h1>
+      <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+    
+      <div class="grid">
+        <div *ngFor="let inst of installations" class="install-card" [ngClass]="'status-' + inst.status">
+          <header>
+            <h2>{{ inst.nom }}</h2>
+            <button class="more-btn" (click)="toggleMenu(inst.nom)">
+              <i class="bx bx-dots-vertical-rounded"></i>
+            </button>
+            <ul class="dropdown" *ngIf="showMenu[inst.nom]">
+              <li *ngFor="let t of inst.types">
+                <!-- Log pour déboguer les valeurs -->
+                <a [routerLink]="['/consommation-details', t.id, t.type]" (click)="debugNavigation(t.id, t.type)">
+                  {{ t.type | titlecase }}
+                </a>
+              </li>
+            </ul>
+          </header>
+    
+          <section class="body">
+            <div class="info">
+              <p><i class="bx bx-map"></i> {{ inst.localisation }}</p>
+              <p><i class="bx bx-tachometer"></i> Seuil : {{ inst.seuil_critique }} kWh</p>
+              <p><i class="bx bx-user"></i> Responsable : {{ inst.responsable.nom }}</p>
+            </div>
+          </section>
+    
+          <footer>
+          </footer>
+        </div>
+      </div>
+    </main>
+    <!-- MAIN -->
+  </section>
+  <!-- CONTENT -->
+</body>
+</html>

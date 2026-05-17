@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Détails Installation - Agent REDAL</title>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <section id="sidebar" [class.hide]="sidebarHidden">
+    <img src="assets/logo-redal.png" alt="Redal Logo" class="logo" />
+    <ul class="side-menu">
+      <li class="divider" data-text="main">Main</li>
+      <li><a routerLink="/agent-page"><i class='bx bxs-dashboard icon'></i> Tableau de bord</a></li>
+      <li><a href="#"><i class='bx bxs-inbox icon'></i> Alertes</a></li>
+      <li><a routerLink="/installation-page" class="active"><i class='bx bx-table icon'></i> Installations</a></li>
+    </ul>
+    <div class="ads">
+      <div class="wrapper">
+       <p>Bienvenue dans votre espace <span>Redal</span></p>
+      </div>
+    </div>
+  </section>
+  <!-- SIDEBAR -->
+
+  <!-- CONTENT -->
+  <section id="content" [class.hide]="sidebarHidden">
+    <!-- NAVBAR -->
+    <nav>
+      <i class='bx bx-menu toggle-sidebar' (click)="toggleSidebar()"></i>
+      <span class="divider"></span>
+      <div class="profile">
+        <img src="assets/profile.png" alt="Profile">
+        <ul class="profile-link">
+          <li><a href="#"><i class='bx bxs-user-circle icon'></i> Profil</a></li>
+          <li><a href="#"><i class='bx bxs-cog icon'></i> Paramètres</a></li>
+          <li><a (click)="logout()"><i class='bx bxs-log-out-circle icon'></i> Déconnexion</a></li>
+        </ul>
+      </div>
+    </nav>
+    <!-- NAVBAR -->
+
+    <!-- MAIN -->
+    <main>
+      <h1 class="title"><i class='bx bx-table'></i> Détails de l'Installation</h1>
+      <ul class="breadcrumbs">
+        <li><a routerLink="/installations"><i class='bx bx-table'></i> Installations</a></li>
+        <li class="divider">/</li>
+        <li><a href="#" class="active">Détails</a></li>
+      </ul>
+
+      <!-- Erreur -->
+      <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+      <!-- Détails de l'installation -->
+      <div class="info-data" *ngIf="installation">
+        <div class="card">
+          <div class="head">
+            <h2>{{ installation.nom }}</h2>
+          </div>
+          <p><strong>Type:</strong> {{ installation.type }}</p>
+          <p><strong>Localisation:</strong> {{ installation.localisation }}</p>
+          <p><strong>Seuil Critique:</strong> {{ installation.seuil_critique }} kWh</p>
+          <p><strong>Statut:</strong> {{ installation.status | titlecase }}</p>
+          <p><strong>Responsable ID:</strong> {{ installation.responsable }}</p>
+        </div>
+      </div>
+    </main>
+    <!-- MAIN -->
+  </section>
+  <!-- CONTENT -->
+</body>
+</html>

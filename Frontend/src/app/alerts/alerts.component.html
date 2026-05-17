@@ -1,0 +1,159 @@
+<!-- Sidebar -->
+<section id="sidebar" [class.hide]="sidebarHidden">
+    <img src="assets/logo-redal.png" alt="Redal Logo" class="logo" />
+    <ul class="side-menu">
+        <li class="divider" data-text="main">Main</li>
+        <li><a routerLink="/resptechn-page" class="active"><i class='bx bxs-dashboard icon'></i> Tableau de bord</a></li>
+        <li><a routerLink="/alerts"><i class='bx bxs-chart icon'></i> Analyser les alerts</a></li>
+        <li><a routerLink="/export-report"><i class='bx bxs-download icon'></i> Exporter le rapport</a></li>
+    </ul>
+    <div class="ads">
+        <div class="wrapper">
+            <p>Bienvenue dans votre espace <span>Redal</span></p>
+        </div>
+    </div>
+</section>
+
+<!-- Content -->
+<section id="content" [class.hide]="sidebarHidden">
+    <!-- Navbar -->
+    <nav>
+        <i class='bx bx-menu toggle-sidebar' (click)="toggleSidebar()"></i>
+        <a href="#" class="nav-link">
+            <i class='bx bxs-bell icon'></i>
+            <span class="badge">{{ nouvellesAlertes.length }}</span>
+        </a>
+        <span class="divider"></span>
+        <div class="profile">
+            <a href="#" class="nav-link logout" (click)="logout()">
+                <span>Déconnexion</span>
+                <i class='bx bx-power-off icon'></i>
+            </a>
+        </div>
+    </nav>
+
+    <!-- MAIN -->
+    <main class="content">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <a routerLink="/dashboard"><i class='bx bx-home'></i> Accueil</a>
+            <i class='bx bx-chevron-right'></i>
+            <span class="active">Gestion des alertes</span>
+        </nav>
+
+        <!-- Dashboard Stats -->
+        <div class="dashboard-stats">
+            <div class="stat-card danger">
+                <div class="stat-header">
+                    <span class="stat-title">Alertes non traitées</span>
+                    <div class="stat-icon danger">
+                        <i class='bx bxs-error-circle'></i>
+                    </div>
+                </div>
+                <div class="stat-value">{{ nouvellesAlertes.length }}</div>
+                <div class="stat-description">Nécessitent une attention immédiate</div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-header">
+                    <span class="stat-title">Alertes traitées</span>
+                    <div class="stat-icon success">
+                        <i class='bx bxs-check-circle'></i>
+                    </div>
+                </div>
+                <div class="stat-value">{{ traiteesAlertes.length }}</div>
+                <div class="stat-description">Traitées aujourd'hui</div>
+            </div>
+        </div>
+
+        <!-- Nouvelles Alertes -->
+        <section class="alert-section">
+            <div class="section-header">
+                <h2 class="section-title danger">
+                    <i class='bx bxs-error-circle'></i>
+                    Alertes non traitées
+                </h2>
+                <span class="section-count">{{ nouvellesAlertes.length }}</span>
+            </div>
+            <div class="alerts-container">
+                <div *ngIf="error" class="alert-card urgent">
+                    <div class="alert-message">{{ error }}</div>
+                </div>
+                <div *ngFor="let alerte of nouvellesAlertes | slice:0:displayedAlerts" class="alert-card urgent">
+                    <div class="alert-header-new">
+                        <div class="alert-meta">
+                            <div class="alert-type">Alerte</div>
+                            <div class="alert-timestamp">
+                                <i class='bx bx-time'></i>
+                                {{ alerte.datetime | date:'short' }}
+                            </div>
+                        </div>
+                        <span class="alert-status pending">En attente</span>
+                    </div>
+                    <div class="alert-message">
+                        {{ alerte.message }}
+                    </div>
+                    <div class="alert-installation">
+                        <i class='bx bx-map'></i> Installation: {{ alerte.installation }}
+                    </div>
+                    <div class="alert-actions">
+                        <button class="btn btn-primary" (click)="marquerCommeTraitee(alerte)">
+                            <i class='bx bx-check'></i>
+                            Marquer comme traitée
+                        </button>
+                    </div>
+                </div>
+                <div *ngIf="nouvellesAlertes.length === 0" class="no-alerts">
+                    <i class='bx bxs-error-circle'></i>
+                    <h3>Aucune alerte non traitée</h3>
+                </div>
+                <div class="load-more" *ngIf="nouvellesAlertes.length > displayedAlerts">
+                    <button class="load-more-btn" (click)="loadMoreAlerts()">
+                        <i class='bx bx-plus'></i>
+                        Charger plus d'alertes
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Alertes Traitées -->
+        <section class="alert-section">
+            <div class="section-header">
+                <h2 class="section-title success">
+                    <i class='bx bxs-check-circle'></i>
+                    Alertes traitées
+                </h2>
+                <span class="section-count">{{ traiteesAlertes.length }}</span>
+            </div>
+            <div class="alerts-container">
+                <div *ngFor="let alerte of traiteesAlertes" class="alert-card">
+                    <div class="alert-header-new">
+                        <div class="alert-meta">
+                            <div class="alert-type">Alerte</div>
+                            <div class="alert-timestamp">
+                                <i class='bx bx-time'></i>
+                                {{ alerte.datetime | date:'short' }}
+                            </div>
+                        </div>
+                        <span class="alert-status resolved">Résolue</span>
+                    </div>
+                    <div class="alert-message">
+                        {{ alerte.message }}
+                    </div>
+                    <div class="alert-installation">
+                        <i class='bx bx-map'></i> Installation: {{ alerte.installation }}
+                    </div>
+                    <div class="alert-actions">
+                        <button class="btn btn-secondary" disabled>
+                            <i class='bx bx-check-circle'></i>
+                            Déjà traitée
+                        </button>
+                    </div>
+                </div>
+                <div *ngIf="traiteesAlertes.length === 0" class="no-alerts">
+                    <i class='bx bxs-check-circle'></i>
+                    <h3>Aucune alerte traitée</h3>
+                </div>
+            </div>
+        </section>
+    </main>
+</section>

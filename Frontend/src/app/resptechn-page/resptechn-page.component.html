@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Technicien - REDAL</title>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+</head>
+<body>
+  <section id="sidebar" [class.hide]="sidebarHidden">
+    <img src="assets/logo-redal.png" alt="Redal Logo" class="logo" />
+    <ul class="side-menu">
+      <li class="divider" data-text="main">Main</li>
+      <li><a routerLink="/resptechn-page" class="active"><i class='bx bxs-dashboard icon'></i> Tableau de bord</a></li>
+      <li><a routerLink="/alerts"><i class='bx bxs-chart icon'></i> Analyser les alerts</a></li>
+      <li><a routerLink="/export-report"><i class='bx bxs-download icon'></i> Exporter le rapport</a></li>
+    </ul>
+    <div class="ads">
+      <div class="wrapper">
+        <p>Bienvenue dans votre espace <span>Redal</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="content" [class.hide]="sidebarHidden">
+    <nav>
+      <i class='bx bx-menu toggle-sidebar' (click)="toggleSidebar()"></i>
+      <a href="#" class="nav-link">
+        <i class='bx bxs-bell icon'></i>
+        <span class="badge">{{ nouvellesAlertes.length }}</span>
+      </a>
+      <span class="divider"></span>
+      <div class="profile">
+  <a href="#" class="nav-link logout" (click)="logout()">
+    <span>Déconnexion</span>
+    <i class='bx bx-power-off icon'></i>
+  </a>
+</div>
+    </nav>
+
+    <main>
+     
+      <h1 class="title"><i class='bx bxs-dashboard'></i> Tableau de bord - Technicien</h1>
+      <ul class="breadcrumbs">
+        <li><a href="#"><i class='bx bx-home'></i> Accueil</a></li>
+        <li class="divider">/</li>
+        <li><a href="#" class="active"><i class='bx bxs-dashboard icon'></i> Tableau de bord</a></li>
+      </ul>
+       <div class="search-bar">
+    <input type="text" placeholder="Rechercher une station..." [(ngModel)]="searchTerm" (input)="onSearch()" />
+    <i class='bx bx-search icon'></i>
+  </div>
+
+      <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+      <div class="info-data">
+  <div *ngFor="let installation of filteredTableauBord" class="card">
+    <div class="head">
+      <div>
+        <h2>{{ installation.nom }}</h2>
+        <p>Type: {{ installation.type | titlecase }}</p>
+        <p>Seuil: {{ installation.seuil_critique }} kWh</p>
+        <p>Localisation: {{ installation.localisation }}</p> <!-- Ajout de la localisation -->
+      </div>
+      <i class='bx bx-trending-up icon' [ngClass]="{
+        'down': installation.status === 'rouge',
+        'orange': installation.status === 'orange',
+        'up': installation.status === 'vert'
+      }"></i>
+    </div>
+    <span class="progress" [ngClass]="{
+      'green': installation.status === 'vert',
+      'orange': installation.status === 'orange',
+      'red': installation.status === 'rouge'
+    }" [style.--value]="installation.status === 'vert' ? '30%' : installation.status === 'orange' ? '60%' : '90%'"></span>
+    <!-- Suppression de <span class="label">{{ installation.status | titlecase }}</span> -->
+  </div>
+  <div *ngIf="filteredTableauBord.length === 0" class="message">
+    <p>Aucune installation avec dépassement du seuil critique.</p>
+  </div>
+</div>
+
+      <div class="data">
+        <div class="content-data">
+  <div class="head">
+    <h3><i class='bx bxs-bar-chart-alt-2'></i> Consommations récentes</h3>
+    <select (change)="onPeriodChange($event)" class="period-select">
+      <option value="month">Heure</option> <!-- Remplacement de "Horaire" par "Mensuelle" -->
+      <option value="day">Jour</option>
+      <option value="week">Semaine</option>
+    </select>
+  </div>
+          <div class="chart">
+            <div *ngIf="combinedChartDataPompage.datasets.length > 0" class="card">
+              <h4 class="chart-title"><i class='bx bxs-droplet-half'></i> Pompage</h4>
+              <canvas #pompageChart baseChart
+                [data]="combinedChartDataPompage"
+                [type]="'line'"
+                [options]="chartOptions"
+                style="height: 300px; width: 100%; display: block;">
+              </canvas>
+            </div>
+            <div *ngIf="combinedChartDataElectricite.datasets.length > 0" class="card">
+              <h4 class="chart-title"><i class='bx bxs-bolt'></i> Électricité</h4>
+              <canvas #electriciteChart baseChart
+                [data]="combinedChartDataElectricite"
+                [type]="'line'"
+                [options]="chartOptions"
+                style="height: 300px; width: 100%; display: block;">
+              </canvas>
+            </div>
+            <div *ngIf="combinedChartDataPompage.datasets.length === 0 && combinedChartDataElectricite.datasets.length === 0">
+              <p>Aucune donnée disponible pour afficher les graphiques.</p>
+            </div>
+          </div>
+        </div>
+        <div class="content-data">
+          <div class="head">
+            <h3><i class='bx bxs-error-circle'></i> Nouvelles alertes ({{ nouvellesAlertes.length }})</h3>
+          </div>
+          <div class="chat-box">
+            <div class="msg" *ngFor="let alerte of nouvellesAlertes">
+              <img src="assets/ALERTE.png" alt="Alerte">
+              <div class="chat">
+                <div class="profile">
+                  <span class="username">Alerte</span>
+                  <span class="time">{{ alerte.datetime | date:'short' }}</span>
+                </div>
+                <p>{{ alerte.message }} (Installation: {{ alerte.installation }})</p>
+              </div>
+              <div class="action">
+                <i class='bx bx-check-circle' title="Marquer comme traité"
+                   [class.validated]="alerte.est_validee"
+                   (click)="marquerAlerteCommeTraitee(alerte)"></i>
+              </div>
+            </div>
+            <a routerLink="/alerts" class="see-all">Voir toutes les alertes →</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+</body>
+</html>

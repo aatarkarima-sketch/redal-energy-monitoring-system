@@ -1,0 +1,50 @@
+<div class="page-container">
+    <div class="login-container">
+        <div class="welcome-section">
+            <h1>Bienvenue Chez Redal</h1>
+            <h3>VOTRE SLOGAN ICI</h3>
+            <p>Espace sécurisé pour les agents, responsables techniques et administrateurs REDAL. Veuillez vous authentifier pour continuer.</p>
+            <div class="circle circle-1"></div>
+            <div class="circle circle-2"></div>
+            <div class="circle circle-3"></div>
+        </div>
+        <div class="sign-in-section">
+            <div class="login-header">
+                <img src="assets/logo-redal.png" alt="Logo Redal" class="logo" />
+            </div>
+            <h2>Page de Connexion</h2>
+            <div class="login-card">
+                <form [formGroup]="form" (ngSubmit)="submit()">
+                    <div class="input-group">
+                        <label for="email">Email</label>
+                        <div class="input-wrapper">
+                            <i class="bi bi-person-fill icon"></i>
+                            <input id="email" type="text" formControlName="email" placeholder="Email" />
+                        </div>
+                        <div *ngIf="email?.invalid && (email?.touched || email?.dirty)" class="error-message">
+                            <div *ngIf="email?.hasError('required')">Le nom d'utilisateur est requis.</div>
+                            <div *ngIf="email?.hasError('email')">Veuillez entrer un email valide.</div>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="password">Mot de passe</label>
+                        <div class="input-wrapper">
+                            <i class="bi bi-lock-fill icon"></i>
+                            <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="Mot de passe" />
+                        </div>
+                        <div *ngIf="password?.invalid && (password?.touched || password?.dirty)" class="error-message">
+                            <div *ngIf="password?.hasError('required')">Le mot de passe est requis.</div>
+                            <div *ngIf="password?.hasError('minlength')">Le mot de passe doit contenir au moins 8 caractères(des lettres et des chiffres.)</div>
+                            
+                        </div>
+                    </div>
+                    <div class="options-row">
+                        <a routerLink ="/reset-password" class="forgot-password">Mot de passe oublié ?</a>
+                    </div>
+                    <button type="submit" class="btn btn-primary" [disabled]="form.invalid">Se connecter</button>
+                    <div *ngIf="errorMessage" class="global-error-message">{{ errorMessage }}</div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

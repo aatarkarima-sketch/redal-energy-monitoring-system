@@ -1,0 +1,173 @@
+<div class="welcome-container">
+   
+  <!-- Loading Screen -->
+  <div class="loading-overlay" *ngIf="isLoading" [@fadeInUp]>
+    <div class="loading-spinner"></div>
+    <p class="loading-text">Chargement de REDAL...</p>
+  </div>
+
+  <!-- Header -->
+  <header class="header" [class.scrolled]="headerScrolled" [@slideIn]>
+  <div class="header-content">
+    <div class="login-header">
+      <img src="assets/logo-redal.png" alt="Logo Redal" class="logo" />
+    </div>
+    <div class="user-profile" (click)="onUserProfileClick()" [@scaleIn]>
+      <div class="user-avatar">
+        <i class="fas fa-user" *ngIf="!currentUser.isLoggedIn"></i>
+        <img [src]="currentUser.avatar" [alt]="currentUser.name" *ngIf="currentUser.isLoggedIn">
+      </div>
+      <span>{{ currentUser.isLoggedIn ? currentUser.name : 'Accéder à la Plateforme' }}</span>
+    </div>
+  </div>
+</header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Hero Section -->
+    <section class="hero-section" id="hero" #heroSection [@fadeInUp]>
+  
+  <div class="hero-content">
+    <h1 class="hero-title">Optimisez l’énergie, anticipez les alertes, maîtrisez la consommation – Bienvenue sur votre plateforme REDAL.</h1>
+    <div class="hero-actions">
+      <button class="cta-button primary" (click)="onGetStarted()">
+        <i class="fas fa-rocket"></i>
+        {{ currentUser.isLoggedIn ? 'Tableau de Bord' : 'Commencer' }}
+      </button>
+      <button class="cta-button secondary" (click)="navigateToSection('features')">
+        <i class="fas fa-info-circle"></i>
+        En Savoir Plus
+      </button>
+    </div>
+  </div>
+</section>
+
+    <!-- Stats Section -->
+    <section class="stats-section animate-on-scroll" id="stats" #statsSection>
+      <div class="stats-grid">
+        <div class="stat-card" 
+             *ngFor="let stat of stats; trackBy: trackByIndex" 
+             [@scaleIn]>
+          <div class="stat-icon">
+            <i [class]="stat.icon"></i>
+          </div>
+          <div class="stat-content">
+            <div class="stat-number">
+              {{ stat.number }}{{ stat.suffix }}
+            </div>
+            <div class="stat-label">{{ stat.label }}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section animate-on-scroll" id="features">
+      <div class="section-header">
+        <h2 class="section-title">Solutions Innovantes pour une Énergie Durable</h2>
+        <p class="section-subtitle">
+          Explorez nos outils de pointe pour une gestion énergétique collaborative et efficace
+        </p>
+      </div>
+      
+      <div class="features-grid">
+        <div class="feature-card" 
+             *ngFor="let feature of features; let i = index; trackBy: trackByIndex"
+             (click)="onFeatureCardClick(feature)"
+             [style.animation-delay]="i * 0.2 + 's'"
+             [@fadeInUp]>
+          <div class="feature-icon" [style.background]="feature.color">
+            <i [class]="feature.icon"></i>
+          </div>
+          <div class="feature-content">
+            <h3 class="feature-title">{{ feature.title }}</h3>
+            <p class="feature-description">{{ feature.description }}</p>
+          </div>
+          <div class="feature-arrow">
+            <i class="fas fa-arrow-right"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section animate-on-scroll">
+      <div class="cta-content">
+       
+        <p class="cta-description">
+          Faites confiance à REDAL, votre allié pour des opérations énergétiques performantes et durables.
+        </p>
+        <div class="cta-actions">
+          <button class="cta-button primary" (click)="navigateToLogin()">
+            <i class="fas fa-sign-in-alt"></i>
+            Accéder à la Plateforme
+          </button>
+          <button class="cta-button outline" (click)="navigateToSection('contact')">
+            <i class="fas fa-phone"></i>
+            Nous Contacter
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" id="contact">
+    <div class="footer-content">
+      <div class="footer-section">
+        <div class="footer-logo">
+          <img src="assets/logo-redal.png" alt="Logo REDAL" class="logo" />
+        </div>
+        <div class="footer-logo">
+           <img src="assets/ASR.png" alt="Logo Redal" class="logo" />
+        </div>
+        <p class="footer-description">
+          REDAL, Régie Autonome Intercommunale de Distribution d’Eau et d’Électricité de Rabat-Salé, est votre partenaire pour une gestion fiable et durable des services d’eau et d’électricité dans la région de Rabat-Salé.
+        </p>
+        <div class="social-links">
+          <a href="https://www.linkedin.com/company/redal-rabat/" class="social-link"><i class="fab fa-linkedin"></i></a>
+          <a href="https://twitter.com/RedalMaroc" class="social-link"><i class="fab fa-twitter"></i></a>
+          <a href="https://www.facebook.com/RedalMaroc" class="social-link"><i class="fab fa-facebook"></i></a>
+        </div>
+      </div>
+      
+      <div class="footer-section">
+        <h3 class="footer-title">Solutions</h3>
+        <ul class="footer-links">
+          <li><a href="#">Monitoring Énergétique</a></li>
+          <li><a href="#">Analytics Prédictifs</a></li>
+          <li><a href="#">Maintenance Intelligente</a></li>
+          <li><a href="#">Contrôle Centralisé</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-section">
+        <h3 class="footer-title">Support</h3>
+        <ul class="footer-links">
+          <li><a href="https://www.redal.ma/particuliers/nous-contacter">Centre d'Aide</a></li>
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">Contact Technique</a></li>
+          <li><a href="#">Formation</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-section">
+        <h3 class="footer-title">Contact</h3>
+        <div class="contact-info">
+          <div class="contact-item">
+            <i class="fas fa-phone"></i>
+            <span>+212 537 66 66 66</span>
+          </div>
+          <div class="contact-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>Avenue Annakhil, Hay Riad, Rabat, Maroc</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>© 2025 REDAL. Tous droits réservés. | Régie Autonome Intercommunale de Distribution d’Eau et d’Électricité de Rabat-Salé</p>
+    </div>
+  </footer>
+</div>

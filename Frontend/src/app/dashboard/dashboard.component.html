@@ -1,0 +1,115 @@
+<!-- SIDEBAR -->
+<section id="sidebar" [class.hide]="sidebarHidden">
+  <ul class="side-menu">
+    <img src="assets/logo-redal.png" alt="Redal Logo" class="logo" />
+    <li class="divider" data-text="main">Main</li>
+    <li><a routerLink="/dashboard" class="active"><i class='bx bxs-dashboard icon'></i> Tableau de bord</a></li>
+    <li><a routerLink="/alerts-admin"><i class='bx bxs-chart icon'></i> Alertes</a></li>
+    <li class="divider" data-text="gestion">Gestion</li>
+    <li><a routerLink="/insta"><i class='bx bx-table icon'></i> Installations</a></li>
+    <li><a routerLink="/utilisateurs"><i class='bx bxs-notepad icon'></i> Utilisateurs</a></li>
+    <li *ngIf="isAdmin"><a routerLink="/seuil-critique"><i class='bx bxs-cog icon'></i> Seuil Critique</a></li>
+  </ul>
+  <div class="ads">
+    <div class="wrapper">
+      <p>Bienvenue dans votre espace <span>Redal</span></p>
+    </div>
+  </div>
+</section>
+<!-- SIDEBAR -->
+
+<!-- CONTENT -->
+<section id="content">
+  <!-- NAVBAR -->
+  <nav>
+    <i class='bx bx-menu toggle-sidebar' (click)="toggleSidebar()"></i>
+    <a routerLink="/alerts-admin" class="nav-link">
+      <i class='bx bxs-bell icon'></i>
+      <span class="badge">{{ nonTraiteesCount }}</span>
+    </a>
+    <span class="divider"></span>
+    <div class="profile">
+      <a href="#" class="nav-link logout" (click)="logout()">
+        <span>Déconnexion</span>
+        <i class='bx bx-power-off icon'></i>
+      </a>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main>
+    <h1 class="title"><i class='bx bxs-dashboard'></i> Tableau de bord</h1>
+    <ul class="breadcrumbs">
+      <li><a href="#"><i class='bx bx-home'></i> Accueil</a></li>
+      <li class="divider">/</li>
+      <li><a href="#" class="active"><i class='bx bxs-dashboard'></i> Tableau de bord</a></li>
+    </ul>
+
+    <!-- Erreur -->
+    <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+    <!-- Tableau de bord Pompage -->
+    <div class="info-data">
+      <div class="card">
+        <div class="head">
+          <h3><i class='bx bxs-pie-chart-alt-2'></i> Répartition des consommations (Pompage)</h3>
+        </div>
+        <div class="chart-container">
+          <canvas id="pieChartPompage"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="head">
+          <h3><i class='bx bxs-line-chart'></i> Tendances de consommation (Pompage)</h3>
+        </div>
+        <div class="chart-container">
+          <canvas id="lineChartPompage"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tableau de bord Électricité -->
+    <div class="info-data">
+      <div class="card">
+        <div class="head">
+          <h3><i class='bx bxs-pie-chart-alt-2'></i> Répartition des consommations (Électricité)</h3>
+        </div>
+        <div class="chart-container">
+          <canvas id="pieChartElectricite"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="head">
+          <h3><i class='bx bxs-line-chart'></i> Tendances de consommation (Électricité)</h3>
+        </div>
+        <div class="chart-container">
+          <canvas id="lineChartElectricite"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alertes récentes -->
+    <div class="data">
+      <div class="content-data">
+        <div class="head">
+          <h3><i class='bx bxs-error-circle'></i> Alertes récentes</h3>
+        </div>
+        <div class="chat-box">
+          <div *ngFor="let alerte of alertes | slice:0:displayedAlertLimit" class="msg">
+            <img src="assets/ALERTE.png" alt="">
+            <div class="chat">
+              <div class="profile">
+                <span class="username">Alerte</span>
+                <span class="time">{{ alerte.datetime | date:'short' }}</span>
+              </div>
+              <p>{{ alerte.message }} (Installation: {{ alerte.installation }})</p>
+            </div>
+          </div>
+          <button *ngIf="alertes.length > displayedAlertLimit" (click)="loadMoreAlerts()" class="btn-load-more">Charger plus</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <!-- MAIN -->
+</section>
+<!-- CONTENT -->

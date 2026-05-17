@@ -1,0 +1,245 @@
+.page-container {
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: #07488e; /* Fond bleu uni comme dans l'image */
+    overflow: hidden;
+    background: linear-gradient(to right, #1e69de,  #07488e); 
+}
+
+.login-container {
+    display: flex;
+    background-color: #fff;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    width: 900px;
+    height: 450px;
+    overflow: hidden;
+}
+
+.welcome-section {
+    flex: 1;
+    background: #07488e; /* Bleu uni comme dans l'image */
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+    border-top-left-radius: 20px;
+    border-bottom-left-radius: 20px;
+    position: relative; /* Nécessaire pour positionner les cercles */
+    overflow: hidden;
+     background: linear-gradient(to right, #1e69de,  #07488e); 
+}
+
+.welcome-section h1 {
+    font-size: 2.8em;
+    margin-bottom: 10px;
+    font-weight: 700;
+}
+
+.welcome-section h3 {
+    font-size: 1.2em;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+
+.welcome-section p {
+    font-size: 0.9em;
+    line-height: 1.6;
+    max-width: 350px;
+    text-align: center;
+}
+
+/* Styles des cercles */
+/* Styles des cercles */
+.circle {
+    background: rgba(255, 245, 240, 0.4); /* Opacité augmentée à 0.4, teinte légèrement rosée */
+    border-radius: 50%;
+    position: absolute;
+    filter: blur(5px); /* Flou réduit */
+}
+
+.circle-1 {
+    width: 300px; /* Taille augmentée */
+    height: 300px;
+    top: -100px; /* Ajustement de position */
+    left: -100px;
+}
+
+.circle-2 {
+    width: 220px; /* Taille augmentée */
+    height: 220px;
+    bottom: -80px; /* Ajustement de position */
+    left: -80px;
+}
+
+.circle-3 {
+    width: 140px; /* Taille augmentée */
+    height: 140px;
+    bottom: 60px; /* Ajustement de position */
+    right: -70px;
+}
+.sign-in-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+    border-top-right-radius: 20px;
+    border-bottom-right-radius: 20px;
+}
+
+.login-header {
+    margin-bottom: 20px;
+    
+    text-align: center;
+}
+
+.logo {
+    max-width: 100px;
+}
+
+.login-card {
+    width: 300px;
+    padding: 20px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.input-group {
+    margin-bottom: 15px;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 0.9em;
+    color: #555;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+.input-wrapper input {
+    width: 100%;
+    padding: 10px 10px 10px 40px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 1em;
+}
+
+.input-wrapper .icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #aaa;
+}
+
+.options-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 400px;
+    margin-bottom: 15px;
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: center;
+    width: 280px;
+}
+
+.checkbox-group input[type="checkbox"] {
+    margin-right: 8px;
+    width: 18px;
+    height: 18px;
+    accent-color: #007bff;
+}
+
+.checkbox-group label {
+    font-size: 0.9em;
+    color: #666;
+}
+
+.forgot-password {
+    font-size: 0.9em;
+    color: #007bff;
+    text-decoration: none;
+    transition: color 0.3s ease;
+    width: 280px;
+}
+
+.forgot-password:hover {
+    color: #0056b3;
+}
+
+.btn-primary {
+    width: 100%;
+    padding: 10px;
+    background-color: #007bff; /* Bleu clair comme dans l'image */
+    color: #fff; /* Texte blanc */
+    border: none;
+    border-radius: 5px; /* Coins arrondis */
+    font-size: 1.1em;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3; /* Assombrissement au survol */
+}
+
+/* Responsive adjustments */
+@media (max-width: 800px) {
+    .login-container {
+        flex-direction: column;
+        width: 90%;
+        height: auto;
+        min-height: 90vh;
+    }
+
+    .welcome-section, .sign-in-section {
+        border-radius: 5px;
+        padding: 30px;
+    }
+
+    .welcome-section {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    .sign-in-section {
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+    }
+
+    .input-group, .options-row, .btn-primary {
+        width: 90%;
+    }
+}
+
+.error-message {
+    color: #dc3545;
+    font-size: 0.8em;
+    margin-top: 5px;
+    text-align: left;
+}
+
+.global-error-message {
+    color: #dc3545;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 5px;
+    padding: 10px;
+    margin-top: 10px;
+    text-align: center;
+}

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Test WebSocket</title>
+</head>
+<body>
+  <h1>WebSocket Test</h1>
+  <script>
+    const socket = new WebSocket("ws://127.0.0.1:8000/ws/alertes/");
+
+
+    socket.onopen = () => {
+      console.log("✅ Connexion WebSocket établie !");
+      socket.send(JSON.stringify({ type: "test", message: "Hello depuis le frontend" }));
+    };
+
+    socket.onmessage = (event) => {
+      console.log("📩 Message reçu :", event.data);
+    };
+
+    socket.onerror = (error) => {
+      console.error("❌ Erreur WebSocket :", error);
+    };
+
+    socket.onclose = () => {
+      console.warn("🔌 Connexion WebSocket fermée");
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!-- SIDEBAR -->
+<section id="sidebar" [class.hide]="sidebarHidden">
+  <ul class="side-menu">
+    <img src="assets/logo-redal.png" alt="Redal Logo" class="logo" />
+    <li class="divider" data-text="main">Main</li>
+    <li><a routerLink="/dashboard"><i class='bx bxs-dashboard icon'></i> Tableau de bord</a></li>
+    <li><a routerLink="/alerts-admin"><i class='bx bxs-chart icon'></i> Alertes</a></li>
+    <li class="divider" data-text="gestion">Gestion</li>
+    <li><a routerLink="/insta"><i class='bx bx-table icon'></i> Installations</a></li>
+    <li><a routerLink="/utilisateurs"><i class='bx bxs-notepad icon'></i> Utilisateurs</a></li>
+    <li *ngIf="isAdmin"><a routerLink="/seuil-critique" class="active"><i class='bx bxs-cog icon'></i> Seuil Critique</a></li>
+  </ul>
+  <div class="ads">
+    <div class="wrapper">
+      <p>Bienvenue dans votre espace <span>Redal</span></p>
+    </div>
+  </div>
+</section>
+<!-- SIDEBAR -->
+
+<!-- CONTENT -->
+<section id="content" [class.hide]="sidebarHidden ? 'hide' : ''">
+  <!-- NAVBAR -->
+  <nav>
+    <i class='bx bx-menu toggle-sidebar' (click)="toggleSidebar()"></i>
+    <a routerLink="/alerts-admin" class="nav-link">
+      <i class='bx bxs-bell icon'></i>
+      <span class="badge">{{ nonTraiteesCount }}</span>
+    </a>
+    <span class="divider"></span>
+    <div class="profile">
+      <a href="#" class="nav-link logout" (click)="logout()">
+        <span>Déconnexion</span>
+        <i class='bx bx-power-off icon'></i>
+      </a>
+    </div>
+  </nav>
+  <!-- NAVBAR -->
+
+  <!-- MAIN -->
+  <main>
+    <h1 class="title"><i class='bx bxs-cog'></i> Gérer les seuils critiques</h1>
+    <ul class="breadcrumbs">
+      <li><a href="#"><i class='bx bx-home'></i> Accueil</a></li>
+      <li class="divider">/</li>
+      <li><a routerLink="/dashboard"><i class='bx bxs-dashboard'></i> Tableau de bord</a></li>
+      <li class="divider">/</li>
+      <li><a href="#" class="active"><i class='bx bxs-cog'></i> Seuil Critique</a></li>
+    </ul>
+
+    <!-- Erreur -->
+    <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+    <!-- Threshold Management Section -->
+    <div *ngIf="isAdmin" class="data">
+      <div class="content-data">
+         <div class="search-bar">
+          <input type="text" placeholder="Rechercher une station..." [(ngModel)]="searchQuery" (ngModelChange)="filterInstallations()" aria-label="Rechercher une station par nom" />
+          <i class='bx bx-search icon' aria-hidden="true"></i>
+        </div>
+        <div class="seuil-form">
+  <div *ngFor="let installation of filteredInstallations">
+    <label>{{ installation.nom }} ({{ installation.type || 'N/A' }})</label>
+    <input type="number" [(ngModel)]="installation.seuil_critique" min="0">
+    <button (click)="updateSeuil(installation.id, installation.seuil_critique)">Mettre à jour</button>
+  </div>
+</div>
+      </div>
+    </div>
+  </main>
+  <!-- MAIN -->
+</section>
+<!-- CONTENT -->

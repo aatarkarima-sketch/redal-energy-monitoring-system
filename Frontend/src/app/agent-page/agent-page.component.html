@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard Agent REDAL</title>
+  <!-- Boxicons CSS pour les icônes -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <section id="sidebar" [class.hide]="sidebarHidden">
+    <img src="assets/logo-redal.png" alt="Redal Logo" class="logo" />
+    <ul class="side-menu">
+      <li class="divider" data-text="main">Main</li>
+      <li><a routerLink="/agent-page" class="active"><i class='bx bxs-dashboard icon'></i> Tableau de bord</a></li>
+      <li><a routerLink="/alerts-agent"><i class='bx bxs-inbox icon'></i> Alertes</a></li>
+     <li><a routerLink="/Installation-page"><i class='bx bx-table icon'></i> Installations</a></li>
+     
+    </ul>
+    <div class="ads">
+      <div class="wrapper">
+        <p>Bienvenue dans votre espace <span>Redal</span></p>
+      </div>
+    </div>
+  </section>
+  <!-- SIDEBAR -->
+
+  <!-- CONTENT -->
+  <section id="content" [class.hide]="sidebarHidden">
+    <!-- NAVBAR -->
+    <nav>
+      <i class='bx bx-menu toggle-sidebar' (click)="toggleSidebar()"></i>
+      <a href="/alerts-agent" class="nav-link">
+        <i class='bx bxs-bell icon'></i>
+        <span class="badge">{{ filteredAlertes.length }}</span>
+      </a>
+      <span class="divider"></span>
+      <div class="profile">
+  <a href="#" class="nav-link logout" (click)="logout()">
+    <span>Déconnexion</span>
+    <i class='bx bx-power-off icon'></i>
+  </a>
+</div>
+      
+      
+    </nav>
+    <!-- NAVBAR -->
+
+    <!-- MAIN -->
+    <main>
+      <h1 class="title"><i class='bx bxs-dashboard'></i> Tableau de bord - Agent REDAL</h1>
+      <ul class="breadcrumbs">
+        <li><a href="#"><i class='bx bx-home'></i> Accueil</a></li>
+        <li class="divider">/</li>
+        <li><a href="#" class="active"><i class='bx bxs-dashboard'></i> Tableau de bord</a></li>
+      </ul>
+
+      <!-- Erreur -->
+      <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+      <!-- Cartes des installations -->
+      
+
+      <!-- Données et graphiques -->
+      <div class="data">
+        <div class="content-data">
+          <div class="head">
+            <h3><i class='bx bxs-bar-chart-alt-2'></i> Consommations récentes</h3>
+          </div>
+          <div class="chart">
+            <!-- Graphique Pompage -->
+            <div *ngIf="combinedChartDataPompage.datasets.length > 0" class="chart-container">
+              <h4><i class='bx bxs-droplet-half'></i> Pompage</h4>
+              <canvas baseChart
+                [data]="combinedChartDataPompage"
+                [type]="'bar'"
+                [options]="chartOptions"
+                style="height: 400px; width: 100%; display: block;">
+              </canvas>
+            </div>
+            <!-- Graphique Électricité -->
+            <div *ngIf="combinedChartDataElectricite.datasets.length > 0" class="chart-container">
+              <h4><i class='bx bxs-bolt-circle'></i> Électricité</h4>
+              <canvas baseChart
+                [data]="combinedChartDataElectricite"
+                [type]="'bar'"
+                [options]="chartOptions"
+                style="height: 400px; width: 100%; display: block;">
+              </canvas>
+            </div>
+            <!-- Message si aucun graphique -->
+            <div *ngIf="combinedChartDataPompage.datasets.length === 0 && combinedChartDataElectricite.datasets.length === 0">
+              <p>Aucune donnée disponible pour afficher les graphiques.</p>
+            </div>
+          </div>
+        </div>
+        <div class="content-data">
+          <div class="head">
+            <h3><i class='bx bxs-error-circle'></i> Alertes récentes</h3>
+          </div>
+          <div class="chat-box">
+            <div *ngFor="let alerte of filteredAlertes" class="msg">
+              <img src="assets/ALERTE.png" alt="">
+              <div class="chat">
+                <div class="profile">
+                  <span class="username">Alerte</span>
+                  <span class="time">{{ alerte.datetime | date:'short' }}</span>
+                </div>
+                <p>{{ alerte.message }} (Installation: {{ getInstallationName(alerte.installation) }})</p>
+              </div>
+            </div>
+            <div *ngIf="filteredAlertes.length === 0">
+              <p>Aucune alerte récente pour vos installations.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <!-- MAIN -->
+  </section>
+  <!-- CONTENT -->
+</body>
+</html>

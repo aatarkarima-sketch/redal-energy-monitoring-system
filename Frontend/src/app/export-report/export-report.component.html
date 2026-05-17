@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exporter le Rapport - REDAL</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+</head>
+<body>
+  <!-- Sidebar -->
+ <section id="sidebar" [class.hide]="sidebarHidden">
+    <img src="assets/logo-redal.png" alt="Redal Logo" class="logo" />
+    <ul class="side-menu">
+      <li class="divider" data-text="main">Main</li>
+     
+      <li><a routerLink="/resptechn-page" class="active"><i class='bx bxs-dashboard icon'></i> Tableau de bord</a></li>
+      <li><a routerLink="/alerts"><i class='bx bxs-chart icon'></i>Analyser les alerts</a></li>
+      <!-- Dans la sidebar -->
+     <li><a routerLink="/export-report"><i class='bx bxs-download icon'></i> Exporter le rapport</a></li>
+    </ul>
+
+    
+
+     <div class="ads">
+      <div class="wrapper">
+        <p>Bienvenue dans votre espace <span>Redal</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Content -->
+  <section id="content" [class.hide]="sidebarHidden">
+    <!-- Navbar -->
+    <nav>
+      <i class='bx bx-menu toggle-sidebar' (click)="toggleSidebar()"></i>
+      <a href="#" class="nav-link">
+        <i class='bx bxs-bell icon'></i>
+        <span class="badge">{{ nouvellesAlertes.length }}</span>
+      </a>
+      <span class="divider"></span>
+      <div class="profile">
+  <a href="#" class="nav-link logout" (click)="logout()">
+    <span>Déconnexion</span>
+    <i class='bx bx-power-off icon'></i>
+  </a>
+</div>
+      
+      
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+      <h1 class="title"><i class='bx bxs-download'></i> Exporter un Rapport</h1>
+      <ul class="breadcrumbs">
+        <li><a routerLink="/resptechn-page"><i class='bx bx-home'></i> Tableau de bord</a></li>
+        <li class="divider">/</li>
+        <li><a href="#" class="active"><i class='bx bxs-download icon'></i> Exporter le rapport</a></li>
+      </ul>
+
+      <!-- Formulaire d'exportation directement dans main -->
+      <div class="export-form-container">
+        <h2>Exporter un Rapport</h2>
+        <form #exportFormRef="ngForm" (ngSubmit)="exportReport()">
+          <div class="form-group">
+            <label for="startDate">Date de début <span class="required">*</span></label>
+            <input
+              type="date"
+              id="startDate"
+              name="startDate"
+              [(ngModel)]="exportForm.startDate"
+              #startDate="ngModel"
+              required
+              [attr.aria-invalid]="startDate.invalid && startDate.touched"
+              (focus)="clearFieldError('startDate')"
+            />
+            <div *ngIf="startDate.invalid && startDate.touched" class="error-message" role="alert">
+              Veuillez sélectionner une date de début valide.
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="endDate">Date de fin <span class="required">*</span></label>
+            <input
+              type="date"
+              id="endDate"
+              name="endDate"
+              [(ngModel)]="exportForm.endDate"
+              #endDate="ngModel"
+              required
+              [attr.aria-invalid]="endDate.invalid && endDate.touched"
+              (focus)="clearFieldError('endDate')"
+            />
+            <div *ngIf="endDate.invalid && endDate.touched" class="error-message" role="alert">
+              Veuillez sélectionner une date de fin valide.
+            </div>
+            <div *ngIf="formErrors['dateOrder']" class="error-message" role="alert">
+              La date de fin doit être postérieure à la date de début.
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="format">Format du rapport <span class="required">*</span></label>
+            <select
+              id="format"
+              name="format"
+              [(ngModel)]="exportForm.format"
+              #format="ngModel"
+              required
+              [attr.aria-invalid]="format.invalid && format.touched"
+              (focus)="clearFieldError('format')"
+            >
+              <option value="" disabled>Sélectionnez un format</option>
+              <option value="pdf">PDF</option>
+              <option value="csv">CSV</option>
+            </select>
+            <div *ngIf="format.invalid && format.touched" class="error-message" role="alert">
+              Veuillez sélectionner un format.
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="reportType">Type de rapport <span class="required">*</span></label>
+            <select
+              id="reportType"
+              name="reportType"
+              [(ngModel)]="exportForm.reportType"
+              #reportType="ngModel"
+              required
+              [attr.aria-invalid]="reportType.invalid && reportType.touched"
+              (focus)="clearFieldError('reportType')"
+            >
+              <option value="" disabled>Sélectionnez un type</option>
+              <option value="alertes">Alertes</option>
+              <option value="consommations">Consommations</option>
+            </select>
+            <div *ngIf="reportType.invalid && reportType.touched" class="error-message" role="alert">
+              Veuillez sélectionner un type de rapport.
+            </div>
+          </div>
+          <div *ngIf="exportError" class="alert-danger" role="alert">
+            {{ exportError }}
+          </div>
+          <div class="form-actions">
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="isExporting || exportFormRef.invalid"
+              aria-label="Exporter le rapport"
+            >
+              <span *ngIf="isExporting" class="spinner"></span>
+              {{ isExporting ? 'Exportation en cours...' : 'Exporter' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </section>
+</body>
+</html>

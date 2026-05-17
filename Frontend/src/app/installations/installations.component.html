@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gestion des Installations</title>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="installations.component.css" />
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <section id="sidebar" [class.hide]="sidebarHidden">
+    <ul class="side-menu">
+      <img src="assets/logo-redal.png" alt="Redal Logo" class="logo" />
+      <li class="divider" data-text="main">Main</li>
+      <li><a routerLink="/dashboard" class="active"><i class='bx bxs-dashboard icon'></i> Tableau de bord</a></li>
+      <li><a routerLink="/alerts-admin"><i class='bx bxs-chart icon'></i> Alertes</a></li>
+      <li class="divider" data-text="gestion">Gestion</li>
+      <li><a routerLink="/insta"><i class='bx bx-table icon'></i> Installations</a></li>
+      <li><a routerLink="/utilisateurs"><i class='bx bxs-notepad icon'></i> Utilisateurs</a></li>
+      <li ><a routerLink="/seuil-critique"><i class='bx bxs-cog icon'></i> Seuil Critique</a></li>
+    </ul>
+     
+    <div class="ads">
+      <div class="wrapper">
+        <p>Bienvenue dans votre espace <span>Redal</span></p>
+      </div>
+    </div>
+  </section>
+  <!-- SIDEBAR -->
+
+  <!-- CONTENT -->
+  <section id="content" [class.hide]="sidebarHidden">
+    <!-- NAVBAR -->
+    <nav>
+      <i class='bx bx-menu toggle-sidebar' (click)="toggleSidebar()"></i>
+      <a routerLink="/alerts-admin" class="nav-link">
+        <i class='bx bxs-bell icon'></i>
+        <span class="badge">{{ nonTraiteesCount }}</span>
+      </a>
+      <span class="divider"></span>
+      <div class="profile">
+  <a href="#" class="nav-link logout" (click)="logout()">
+    <span>Déconnexion</span>
+    <i class='bx bx-power-off icon'></i>
+  </a>
+</div>
+      
+    </nav>
+
+    <main>
+      <h1 class="title"><i class='bx bx-table'></i> Gestion des Installations</h1>
+      <ul class="breadcrumbs">
+        <li><a routerLink="/dashboard"><i class='bx bx-home'></i> Accueil</a></li>
+        <li class="divider">/</li>
+        <li><a routerLink="/installations" class="active"><i class='bx bx-table'></i> Installations</a></li>
+      </ul>
+
+      <!-- Recherche -->
+      <div class="search-bar">
+        <input type="text" placeholder="Rechercher une installation par nom..." [(ngModel)]="searchTerm" (input)="searchInstallations()" />
+      </div>
+
+      <!-- Bouton pour ajouter une installation -->
+      <button class="btn-add" *ngIf="userRole === 'admin'" (click)="openAddModal()">Ajouter une installation</button>
+
+      <!-- Liste des installations -->
+      <div class="installations-container">
+        <div *ngFor="let inst of filteredInstallations"
+             class="installation-card"
+             [ngClass]="{
+               'status-green': inst.status === 'vert',
+               'status-red':   inst.status === 'rouge',
+               'status-orange': inst.status === 'orange'
+             }"
+             (contextmenu)="openContextMenu($event, inst)">
+          <div class="card-header">
+            <span class="status-dot"></span>
+          </div>
+          <div class="card-body">
+            <h3>{{ inst.nom }}</h3>
+            <p>Localisation: {{ inst.installations[0]?.localisation || 'Non défini' }}</p>
+            <p>Responsable: {{ inst.installations[0]?.responsable?.nom || inst.installations[0]?.responsable?.email || 'Non assigné' }}</p>
+
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu contextuel -->
+      <div class="context-menu" *ngIf="showContextMenu" [style.top.px]="contextMenuY" [style.left.px]="contextMenuX">
+        <ul>
+          <li (click)="viewDetails(selectedInstallation)">Détails</li>
+          <li (click)="viewConsommationElectricite(selectedInstallation)">Consommation Électricité</li>
+          <li (click)="viewConsommationPompage(selectedInstallation)">Consommation Pompage</li>
+        </ul>
+      </div>
+
+      
+
+      <!-- Modal pour les détails -->
+      <!-- Détails Modal – à coller ici, sous ton boucle d'installations -->
+<div class="modal-overlay" *ngIf="showDetailsModal" (click)="closeDetailsModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <header class="modal-header">
+      <h2>Détails de {{ selectedInstallation?.nom }}</h2>
+      <button class="close-btn" (click)="closeDetailsModal()">&times;</button>
+    </header>
+    <div class="modal-body">
+      <div class="detail-item"><span>📍</span><p>{{ selectedInstallation?.installations[0]?.localisation || 'Non défini' }}</p></div>
+      <div class="detail-item"><span>⚙</span><p>Pompage: {{ selectedSeuilPompage !== null ? selectedSeuilPompage + ' kWh' : 'Non défini' }}</p></div>
+      <div class="detail-item"><span>💡</span><p>Électricité: {{ selectedSeuilElectricite !== null ? selectedSeuilElectricite + ' kWh' : 'Non défini' }}</p></div>
+      <div class="detail-item"><span>👤</span><p>{{ selectedInstallation?.installations[0]?.responsable?.nom || selectedInstallation?.installations[0]?.responsable?.email || 'Non assigné' }}</p></div>
+    </div>
+    <footer class="modal-footer">
+      <button *ngIf="userRole === 'admin'" class="btn edit" (click)="openEditModal(selectedInstallation)">✏ Modifier</button>
+      <button *ngIf="userRole === 'admin'" class="btn delete" (click)="deleteInstallation(selectedInstallation)">🗑 Supprimer</button>
+    </footer>
+  </div>
+</div>
+<!-- Modal pour ajouter/modifier -->
+<div class="modal" *ngIf="showModal">
+  <div class="modal-content">
+    <h2>{{ isEditMode ? 'Modifier Installation' : 'Ajouter Installation' }}</h2>
+    <form (ngSubmit)="saveInstallation()">
+      <label>Nom</label>
+      <input type="text" [(ngModel)]="newInstallation.nom" name="nom" required />
+      <label>Localisation</label>
+      <input type="text" [(ngModel)]="newInstallation.localisation" name="localisation" required />
+      <label>Seuil Critique Pompage (kWh)</label>
+      <input type="number" [(ngModel)]="newInstallation.seuil_critique_pompage" name="seuil_critique_pompage" required />
+      <label>Seuil Critique Électricité (kWh)</label>
+      <input type="number" [(ngModel)]="newInstallation.seuil_critique_electricite" name="seuil_critique_electricite" required />
+      <label>Responsable</label>
+      <select [(ngModel)]="newInstallation.responsable" name="responsable" required>
+        <option [value]="null">Aucun responsable</option>
+        <option *ngFor="let agent of agents" [value]="agent.id">{{ agent.nom || agent.email || 'Agent #' + agent.id }}</option>
+      </select>
+      <button type="submit" class="Enregistrer">Enregistrer</button>
+      <button type="button" (click)="closeModal()" class="Annuler">Annuler</button>
+    </form>
+  </div>
+</div>
+
+    </main>
+  </section>
+</body>
+</html>

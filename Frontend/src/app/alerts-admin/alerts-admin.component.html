@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Alertes - REDAL</title>
+  <!-- Boxicons CSS pour les icônes -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <section id="sidebar" [class.hide]="sidebarHidden">
+    <ul class="side-menu">
+      <img src="assets/logo-redal.png" alt="Redal Logo" class="logo" />
+      <li class="divider" data-text="main">Main</li>
+      <li><a routerLink="/dashboard" class="active"><i class='bx bxs-dashboard icon'></i> Tableau de bord</a></li>
+      <li><a routerLink="/alerts-admin"><i class='bx bxs-chart icon'></i> Alertes</a></li>
+      <li class="divider" data-text="gestion">Gestion</li>
+      <li><a routerLink="/insta"><i class='bx bx-table icon'></i> Installations</a></li>
+      <li><a routerLink="/utilisateurs"><i class='bx bxs-notepad icon'></i> Utilisateurs</a></li>
+     <li *ngIf="isAdmin"><a routerLink="/seuil-critique"><i class='bx bxs-cog icon'></i> Seuil Critique</a></li>
+    </ul>
+    <div class="ads">
+      <div class="wrapper">
+        <p>Bienvenue dans votre espace <span>Redal</span></p>
+      </div>
+    </div>
+  </section>
+  <!-- SIDEBAR -->
+
+  <!-- CONTENT -->
+  <section id="content" [class.hide]="sidebarHidden">
+      <!-- NAVBAR -->
+      <nav>
+          <i class='bx bx-menu toggle-sidebar' (click)="toggleSidebar()"></i>
+          <a routerLink="/alerts-admin" class="nav-link">
+              <i class='bx bxs-bell icon'></i>
+              <span class="badge">{{ nonTraiteesCount }}</span>
+          </a>
+          <span class="divider"></span>
+          <div class="profile">
+  <a href="#" class="nav-link logout" (click)="logout()">
+    <span>Déconnexion</span>
+    <i class='bx bx-power-off icon'></i>
+  </a>
+</div>
+          
+      </nav>
+      <!-- NAVBAR -->
+
+      <!-- MAIN -->
+      <!-- Liste des alertes -->
+<main>
+    
+    <h1 class="title"><i class='bx bxs-error-circle'></i> Alertes</h1>
+    <ul class="breadcrumbs">
+        <li><a href="#"><i class='bx bx-home'></i> Accueil</a></li>
+        <li class="divider">/</li>
+        <li><a href="#" class="active"><i class='bx bxs-error-circle'></i> Alertes</a></li>
+    </ul>
+
+    <!-- Erreur -->
+    <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+    <!-- Tableau des alertes -->
+    <div class="alertes-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Message</th>
+                    <th>Date/Heure</th>
+                    <th>Installation</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let alerte of alertes" [ngClass]="{'traitee': alerte.est_validee}">
+                    <td>{{ alerte.message }}</td>
+                    <td><i class='bx bx-time'></i> {{ alerte.datetime | date:'short' }}</td>
+                    <td><i class='bx bx-map'></i> {{ alerte.installation }}</td>
+                    <td>
+                        <span class="status" [ngClass]="{'traitee': alerte.est_validee, 'non-traitee': !alerte.est_validee}">
+                            {{ alerte.est_validee ? 'Traitée' : 'Non traitée' }}
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+      <!-- MAIN -->
+  </section>
+  <!-- CONTENT -->
+</body>
+</html>

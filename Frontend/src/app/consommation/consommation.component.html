@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Consommations - Agent REDAL</title>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <section id="sidebar" [class.hide]="sidebarHidden">
+    <ul class="side-menu">
+      <img src="assets/logo-redal.png" alt="Redal Logo" class="logo" />
+      <li class="divider" data-text="main">Main</li>
+      <li><a routerLink="/dashboard" class="active"><i class='bx bxs-dashboard icon'></i> Tableau de bord</a></li>
+      <li><a routerLink="/alerts-admin"><i class='bx bxs-chart icon'></i> Alertes</a></li>
+      <li class="divider" data-text="gestion">Gestion</li>
+      <li><a routerLink="/insta"><i class='bx bx-table icon'></i> Installations</a></li>
+      <li><a routerLink="/utilisateurs"><i class='bx bxs-notepad icon'></i> Utilisateurs</a></li>
+      <li ><a routerLink="/seuil-critique" class="active"><i class='bx bxs-cog icon'></i> Seuil Critique</a></li>
+    </ul>
+    <div class="ads">
+      <div class="wrapper">
+        <p>Bienvenue dans votre espace <span>Redal</span></p>
+      </div>
+    </div>
+  </section>
+  <!-- SIDEBAR -->
+
+  <!-- CONTENT -->
+  <section id="content" [class.hide]="sidebarHidden">
+    <nav>
+      <i class='bx bx-menu toggle-sidebar' (click)="toggleSidebar()"></i>
+      <span class="divider"></span>
+      <div class="profile">
+  <a href="#" class="nav-link logout" (click)="logout()">
+    <span>Déconnexion</span>
+    <i class='bx bx-power-off icon'></i>
+  </a>
+</div>
+    </nav>
+
+    <main>
+      <h1 class="title"><i class='bx bxs-bar-chart-alt-2'></i> Consommations {{ type === 'pompage' ? 'Pompage' : 'Électricité' }}</h1>
+      <ul class="breadcrumbs">
+        <li><a routerLink="/insta"><i class='bx bx-table icon'></i> Installations</a></li>
+        <li class="divider">/</li>
+        <li><a href="#" class="active">Consommations</a></li>
+      </ul>
+
+      <!-- Erreur -->
+      <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+      <!-- Time Frame and Download Format Selector -->
+      <div class="download-controls" *ngIf="installation">
+        <div class="time-frame-selector">
+          <label for="timeFrame">Vue par :</label>
+          <select id="timeFrame" [(ngModel)]="timeFrame" (ngModelChange)="onTimeFrameChange()">
+            <option value="daily" selected>Jour</option>
+            <option value="weekly">Semaine</option>
+            <option value="monthly">Mois</option>
+          </select>
+        </div>
+        <div class="download-format-selector">
+          <label for="downloadFormat">Format de téléchargement :</label>
+          <select id="downloadFormat" [(ngModel)]="downloadFormat">
+            <option value="png">PNG</option>
+            <option value="svg">SVG</option>
+            <option value="csv">CSV</option>
+          </select>
+          <button (click)="downloadChart()" class="download-btn">Télécharger</button>
+        </div>
+      </div>
+
+      <!-- Graphique -->
+      <div class="info-data" *ngIf="installation && chartData.datasets.length > 0">
+        <div class="card">
+          <div class="head">
+            <h2>{{ installation.nom }} ({{ timeFrame === 'daily' ? 'Jour' : timeFrame === 'weekly' ? 'Semaine' : 'Mois' }})</h2>
+          </div>
+          <canvas #chartCanvas baseChart
+            [data]="chartData"
+            [type]="'bar'"
+            [options]="chartOptions"
+            style="height: 400px; width: 100%; display: block;">
+          </canvas>
+        </div>
+      </div>
+      <div *ngIf="installation && chartData.datasets.length === 0">
+        <p>Aucune consommation disponible pour cette période.</p>
+      </div>
+
+      <!-- Tableau des consommations -->
+      <div class="info-data" *ngIf="installation && pagedConsommations.length > 0">
+        <div class="card">
+          <div class="head">
+            <h2>Historique des Consommations - {{ installation.nom }}</h2>
+          </div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>{{ timeFrame === 'daily' ? 'Date' : timeFrame === 'weekly' ? 'Semaine du' : 'Mois' }}</th>
+                <th>Valeur de consommation (kWh)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let conso of pagedConsommations">
+                <td>{{ conso.date }}</td>
+                <td>{{ conso.valeur | number:'1.2-2' }} kWh</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="pagination-controls">
+            <button (click)="prevPage()" [disabled]="currentPage === 1">Précédent</button>
+            <span>Page {{ currentPage }} / {{ totalPages }}</span>
+            <button (click)="nextPage()" [disabled]="currentPage === totalPages">Suivant</button>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="installation && pagedConsommations.length === 0">
+        <p>Aucune donnée de consommation à afficher dans le tableau.</p>
+      </div>
+    </main>
+  </section>
+</body>
+</html>

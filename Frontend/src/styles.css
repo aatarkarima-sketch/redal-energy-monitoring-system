@@ -1,0 +1,5 @@
+/* Test sans Tailwind */
+body {
+  background-color: white;
+}
+@import '~@fortawesome/fontawesome-free/css/all.min.css';

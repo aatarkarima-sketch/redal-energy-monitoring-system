@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard REDAL</title>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="utilisateur-list.component.css" />
+</head>
+<body>
+<section id="sidebar" [class.hide]="sidebarHidden">
+    <ul class="side-menu">
+      <img src="assets/logo-redal.png" alt="Redal Logo" class="logo" />
+      <li class="divider" data-text="main">Main</li>
+      <li><a routerLink="/dashboard" class="active"><i class='bx bxs-dashboard icon'></i> Tableau de bord</a></li>
+      <li><a routerLink="/alerts-admin"><i class='bx bxs-chart icon'></i> Alertes</a></li>
+      <li class="divider" data-text="gestion">Gestion</li>
+      <li><a routerLink="/insta"><i class='bx bx-table icon'></i> Installations</a></li>
+      <li><a routerLink="/utilisateurs"><i class='bx bxs-notepad icon'></i> Utilisateurs</a></li>
+      <li ><a routerLink="/seuil-critique"><i class='bx bxs-cog icon'></i> Seuil Critique</a></li>
+    </ul>
+     
+    <div class="ads">
+      <div class="wrapper">
+        <p>Bienvenue dans votre espace <span>Redal</span></p>
+      </div>
+    </div>
+  </section>
+<section id="content" [class.hide]="sidebarHidden">
+  <nav>
+    <i class='bx bx-menu toggle-sidebar' (click)="toggleSidebar()"></i>
+  
+    <a RouterLink="/alerts-admin" class="nav-link">
+      <i class='bx bxs-bell icon'></i>
+      <span class="badge">{{ nonTraiteesCount }}</span>
+    </a>
+    <span class="divider"></span>
+    <div class="profile">
+  <a href="#" class="nav-link logout" (click)="logout()">
+    <span>Déconnexion</span>
+    <i class='bx bx-power-off icon'></i>
+  </a>
+</div>
+    
+  </nav>
+  <main>
+    <h1 class="title"><i class='bx bxs-user'></i> Gestion des Utilisateurs</h1>
+    <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+    <div *ngIf="errorMessage" class="alert alert-danger">
+      {{ errorMessage }}
+      <pre *ngIf="errorDetails">{{ errorDetails }}</pre>
+    </div>
+    <!-- <input type="text" [(ngModel)]="searchText" placeholder="Rechercher un utilisateur..." class="search-bar"> -->
+    <div class="content-data">
+      
+      <button class="btn-add" (click)="showAddForm = !showAddForm">
+        <i class='bx bx-plus'></i> Ajouter un Utilisateur
+      </button>
+      <div>
+         <input type="text" [(ngModel)]="searchText" placeholder="Rechercher un utilisateur..." class="search-bar">
+      </div>
+      <div *ngIf="showAddForm" class="user-form">
+        <h4>{{ editUser ? 'Modifier Utilisateur' : 'Ajouter un Utilisateur' }}</h4>
+        <form (ngSubmit)="onSubmit()" #userForm="ngForm">
+          <div class="form-field">
+            <label for="nom">Nom :</label>
+            <input type="text" id="nom" name="nom" [(ngModel)]="newUser.nom" required>
+          </div>
+          <div class="form-field">
+            <label for="email">Email :</label>
+            <input type="email" id="email" name="email" [(ngModel)]="newUser.email" required>
+          </div>
+          <div class="form-field">
+            <label for="role">Rôle :</label>
+            <select id="role" name="role" [(ngModel)]="newUser.role" required>
+              <option value="" disabled selected>Sélectionner un rôle</option>
+              <option value="agent">Agent REDAL</option>
+              <option value="tech">Responsable Technique</option>
+            </select>
+          </div>
+          <div class="form-buttons">
+            <button type="submit" class="btn save" [disabled]="!userForm.valid">
+              <i class='bx bxs-save'></i> {{ editUser ? 'Mettre à jour' : 'Enregistrer' }}
+            </button>
+            <button type="button" class="btn cancel" (click)="cancelForm()">
+              <i class='bx bx-x'></i> Annuler
+            </button>
+          </div>
+        </form>
+      </div>
+      <div class="table-responsive">
+        <table class="user-table">
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Email</th>
+              <th>Rôle</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of filteredUsers"> <!-- Changé de utilisateurs à filteredUsers -->
+              <td>{{ user.nom }}</td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.role | titlecase }}</td>
+              <td>
+                <button class="btn-edit" (click)="editUserItem(user)">
+                  <i class='bx bx-edit'></i> Modifier
+                </button>
+                <button class="btn-delete" (click)="deleteUser(user.id)">
+                  <i class='bx bx-trash'></i> Supprimer
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="filteredUsers.length === 0"> <!-- Changé de utilisateurs.length à filteredUsers.length -->
+              <td colspan="4">Aucun utilisateur disponible.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</section>
+</body>
+</html>
