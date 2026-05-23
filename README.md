@@ -202,7 +202,6 @@ settings.py
 
 Final Year Project developed by:
 - KARIMA AATAR
-- [Your teammate names]
 
 Faculty of Sciences and Techniques of Mohammedia
 
